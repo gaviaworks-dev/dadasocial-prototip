@@ -980,6 +980,8 @@ tr[data-yorum][data-durum="cop"] .row-acts>*{display:none}
 /* V2-URET · Gönderi Oluştur: kalıp seçiminin altında büyük "Gönderiyi Üret" kartı (asıl adım); mecra sekmesindeki işaret ikonu hep beyaz */
 .mt-uret-kart{display:flex;align-items:center;gap:16px;padding:18px 20px;border:1.5px dashed var(--marka-400,var(--acc));border-radius:var(--radius-lg);background:var(--marka-10,var(--bg))}
 .mt-uret-kart[hidden]{display:none}
+.mt-uret-kart.is-uretildi{border-style:solid;border-color:var(--line);background:var(--paper)}
+.mt-uret-kart.is-uretildi .mt-uret-ik{background:var(--ok-tint,#E8F5EC);color:var(--ok,#1E8E3E)}
 .mt-uret-ik{flex:none;display:grid;place-items:center;width:48px;height:48px;border-radius:var(--radius-md);background:var(--acc);color:var(--on-acc,#1a1a1a);font-size:20px}
 .mt-uret-yazi{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:4px}
 .mt-uret-yazi b{font-size:var(--fs-16);color:var(--slate)}
