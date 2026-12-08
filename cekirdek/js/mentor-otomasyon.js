@@ -3,7 +3,7 @@
    Yeni rakam üretilmez: her sayı bu kayıtlardan sayılır. PDF'te olmayan adımlar (kapı, içerik seçimi, onay, otomatik yayın) "karar Yasin Bey'de" işaretlidir. */
 (function(){
   var M = window.MENTOR, T = window.MT, K = window.MENTOR_KALIP, KR = window.MENTOR_KURAL; if(!M || !T || !K) return;
-  var esc = T.esc, I = T.I, $ = function(id){ return document.getElementById(id); }, BOY = 20;
+  var esc = T.esc, I = T.I, $ = function(id){ return document.getElementById(id); }, BOY = 10; /* satırlar iki katlı: 10 satır yan sütunla aynı boyda kalır */
   var KAPI = { olay: ['fa-solid fa-bolt', 'Olay', 'Sitede içerik yayınlanınca'], takvim: ['fa-solid fa-calendar-day', 'Takvim', 'Haftalık çizelgede zamanı gelince'], elle: ['fa-solid fa-hand', 'Elle', 'Ekip hazırlar'] };
   var KARAR = '<span class="ot-karar" title="Bu adım içerik durumları dokümanında (PDF) yok; prototip varsayımıdır">' + I('fa-solid fa-scale-balanced') + 'karar Yasin Bey\'de</span>';
   /* 8 aşama · pdf: dokümandaki karşılığı · kural: Kural Kitabı blokları [grup, blok adı] · ekran: ilgili sayfa */
@@ -115,7 +115,24 @@
           + '<button type="button" class="ia-btn ot-as-bilgi" data-ot-cek="' + i + '" title="' + a.ad + ': kurallar ve örnekler" aria-label="' + a.ad + ' aşamasının ayrıntısı">' + I('fa-solid fa-circle-info') + '</button></li>';
       }).join('') + '</ol>'
       + '<div class="ot-lejant">' + I('fa-solid fa-scale-balanced') + '<span>PDF\'te olmayan adımlar: giriş kapısı, içerik seçimi, onay ve otomatik yayın · karar Yasin Bey\'de</span></div>';
+    mini(say);
   }
+
+  /* ---------- küçük akış: şerit ekrandan çıkınca üst barın altında sabit, daraltılmış hali (aynı süzgeç) ---------- */
+  function mini(say){
+    var m = $('otMini'); if(!m){ m = document.createElement('div'); m.id = 'otMini'; m.className = 'ot-mini'; m.setAttribute('aria-label', 'Akış, daraltılmış'); m.hidden = true; document.body.appendChild(m); }
+    m.innerHTML = '<span class="ot-mini-bas">' + I('fa-solid fa-route') + '<b>Akış</b></span><div class="ot-mini-l">' + AS.map(function(a, i){
+        return '<button type="button" class="ot-mini-as' + (S.as === i ? ' is-on' : '') + '" data-ot-as="' + i + '" aria-pressed="' + (S.as === i) + '" title="' + a.ad + ' · ' + T.esc(say[i].alt.replace(/<[^>]+>/g, '')) + '"><span class="ot-as-no">' + (i + 1) + '</span><span class="ot-mini-ad">' + a.ad + '</span><b>' + say[i].n + '</b></button>';
+      }).join('') + '</div><button type="button" class="ia-btn ot-mini-ac" data-ot-mini-ac title="Akışı genişlet" aria-label="Akışı genişlet">' + I('fa-solid fa-chevron-down') + '</button>';
+    yerles();
+  }
+  function yerles(){
+    var m = $('otMini'), sr = $('otSerit'), ust = document.querySelector('.pnl-top'); if(!m || !sr) return;
+    var r = sr.getBoundingClientRect(), u = ust ? Math.max(0, ust.getBoundingClientRect().bottom) : 0, goster = r.bottom < u + 8;
+    m.hidden = !goster; if(!goster) return;
+    m.style.top = (u + 8) + 'px'; m.style.left = r.left + 'px'; m.style.width = r.width + 'px';
+  }
+  window.addEventListener('scroll', yerles, { passive: true }); window.addEventListener('resize', yerles);
 
   /* ---------- ilerleme göstergesi ---------- */
   function ilerle(r){
@@ -229,7 +246,8 @@
     x = e.target.closest('[data-ot-listele]'); if(x){ S.as = +x.getAttribute('data-ot-listele'); S.s = 1; T.kapat(); ciz(); var k = $('otListeKart'); if(k) k.scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
     x = e.target.closest('[data-ot-temizle]'); if(x){ if(x.getAttribute('data-ot-temizle') === 'as') S.as = null; else { S.durum = ''; secici(); } S.s = 1; ciz(); return; }
     x = e.target.closest('#otSayfa [data-v2-s]'); if(x){ S.s = +x.getAttribute('data-v2-s'); ciz(); return; }
-    x = e.target.closest('[data-ot-sec]'); if(x){ S.sec = x.getAttribute('data-ot-sec'); ciz(); if(window.innerWidth < 1100){ var y = $('otYolKart'); if(y) y.scrollIntoView({ behavior: 'smooth', block: 'start' }); } }
+    x = e.target.closest('[data-ot-mini-ac]'); if(x){ var sr = $('otSerit'); if(sr) sr.scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
+    x = e.target.closest('[data-ot-sec]'); if(x){ S.sec = x.getAttribute('data-ot-sec'); ciz(); if(window.innerWidth < 1400){ var y = $('otYolKart'); if(y) y.scrollIntoView({ behavior: 'smooth', block: 'start' }); } }
   });
   document.addEventListener('keydown', function(e){ if(e.key === 'Enter' && e.target.matches && e.target.matches('[data-ot-sec]')) e.target.click(); });
   function bas(){

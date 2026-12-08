@@ -673,8 +673,9 @@ th.mt-mat-bas:has(.fa-children) .mt-tile{transform:none!important}
 .ot-tablo .ot-satir{cursor:pointer}
 .ot-tablo .ot-satir:hover td,.ot-tablo .ot-satir.is-sec td{background:var(--marka-10)}
 .ot-tablo .ot-satir.is-sec td:first-child{box-shadow:inset 3px 0 0 var(--marka-400)}
-.ot-tablo td.kb-ana{min-width:230px}
-.ot-kisalt{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:260px}
+.ot-tablo td.kb-ana{min-width:180px}
+.ot-tablo .mt-mecler{display:flex;flex-wrap:wrap;gap:6px 8px;max-width:104px} /* çok mecralı satır sütunu genişletip son sütunu kesmesin */
+.ot-kisalt{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:220px}
 .ot-tablo .rcp-by{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 .ot-m-yalniz{display:none}
 .ot-ilerle{display:inline-flex;align-items:center;gap:3px;vertical-align:middle}
@@ -952,3 +953,21 @@ tr[data-yorum][data-durum="cop"] .row-acts>*{display:none}
 .kf-saat-sat>.kb-cip-girdi{flex:1 1 auto;min-width:0}
 .kf-saat-sat>.kb-tarih-sec{flex:none;width:150px}
 @media (max-width:480px){.kf-saat-sat{flex-direction:column;align-items:stretch}.kf-saat-sat>.kb-tarih-sec{width:auto}}
+
+/* V2-OTOMASYON-MINI · şerit ekrandan çıkınca üst barın altında daraltılmış akış (sabit); kutular aynı süzgeç, ok şeride döner.
+   1400 px altında takip listesi tam genişlik, yolculuk kartları altına iner (tablo kart içinde taşmasın). */
+.ot-mini{position:fixed;z-index:40;display:flex;align-items:center;gap:10px;padding:8px 10px 8px 16px;background:var(--paper);border:1px solid var(--line);border-radius:var(--radius-lg);box-shadow:0 8px 24px rgba(0,0,0,.08)}
+.ot-mini[hidden]{display:none}
+.ot-mini-bas{display:flex;align-items:center;gap:8px;flex:none;font-size:var(--fs-14);color:var(--slate)}
+.ot-mini-bas i{color:var(--marka-400,var(--acc))}
+.ot-mini-l{display:flex;gap:6px;flex:1 1 auto;min-width:0;overflow-x:auto;scrollbar-width:none}
+.ot-mini-l::-webkit-scrollbar{display:none}
+.ot-mini-as{display:flex;align-items:center;gap:6px;flex:1 0 auto;height:36px;padding:0 10px;border:1px solid var(--line);border-radius:var(--radius-md);background:var(--paper);font:inherit;font-size:var(--fs-12-5);color:var(--slate-2);cursor:pointer;white-space:nowrap}
+.ot-mini-as b{margin-left:auto;font-size:var(--fs-14);color:var(--slate)}
+.ot-mini-as .ot-as-no{flex:none}
+.ot-mini-as:hover{border-color:var(--marka-400,var(--acc))}
+.ot-mini-as.is-on{border-color:var(--marka-400,var(--acc));background:var(--marka-10,var(--bg))}
+.ot-mini-ac{flex:none}
+@media (max-width:1400px){.form-layout.ot-alt{grid-template-columns:minmax(0,1fr)}.ot-alt .side-card{position:static}}
+@media (max-width:1100px){.ot-mini-ad{display:none}.ot-mini-bas b{display:none}}
+@media (max-width:768px){.ot-mini{padding:6px 8px;gap:6px}.ot-mini-as{height:32px;padding:0 8px}}
