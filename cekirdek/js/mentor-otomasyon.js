@@ -176,9 +176,8 @@
   }
 
   /* ---------- bir gönderinin yolculuğu ---------- */
-  function yolculuk(L){
-    var r = L.filter(function(x){ return x.id === S.sec; })[0];
-    if(!r){ $('otYol').innerHTML = '<div class="ot-bos">' + I('fa-solid fa-hand-pointer') + 'Takip listesinden bir içerik seçin; aşama aşama yolculuğu burada görünür.</div>'; return; }
+  function yolculuk(L){ /* satıra tıklayınca çekmecede açılır */
+    var r = L.filter(function(x){ return x.id === S.sec; })[0]; if(!r) return;
     var O = [], ad = function(i){ return '<em>' + AS[i].ad + '</em>'; };
     function ek(i, z, kim, ne, c){ O.push({ i: i, z: z || '—', kim: kim || '—', ne: ne, c: c || 'is-gecti' }); }
     if(r.tip === 'havuz'){
@@ -208,16 +207,19 @@
       ek(7, y.zaman, esc(y.kim), (MEC[y.pl] || [y.pl])[0] + ' · yorum · ' + (YDUR[y.durum] || y.durum), on ? 'is-simdi' : 'is-gecti');
     });
     if(r.as === 6 && !r.hata && !r.yor.length) ek(7, '', '—', 'Henüz yorum yok', 'is-bekle');
-    $('otYol').innerHTML = '<div class="ot-yol-bas"><b>' + esc(r.baslik) + '</b><span>' + esc(r.durum) + ' · ' + AS[r.as].ad + ' · ' + hal(r) + '</span></div>'
+    var g = '<div class="ot-yol-bas"><span>' + esc(r.durum) + ' · ' + AS[r.as].ad + ' · ' + hal(r) + '</span></div>'
       + '<ol class="ot-yol">' + O.map(function(o){ return '<li class="' + o.c + '"><b>' + ad(o.i) + o.ne + '</b><span>' + esc(o.z) + ' · ' + o.kim + '</span></li>'; }).join('') + '</ol>';
+    var c = r.tip === 'havuz' ? '<a class="btn btn-ghost btn-sm" href="havuz.html">' + I('fa-solid fa-inbox') + 'İçerik Havuzu</a><a class="btn btn-acc btn-sm" href="gonderi.html?taslak=' + encodeURIComponent(r.h.id) + '">' + I('fa-solid fa-pen-to-square') + 'Taslağı Aç</a>'
+      : '<a class="btn btn-acc btn-sm" href="akis.html">' + I('fa-solid fa-calendar-days') + 'Yayın Akışı</a>';
+    T.ac(r.baslik, 'Bir gönderinin yolculuğu · aşama aşama', g, c);
   }
 
   /* ---------- seçili durum ---------- */
   function secili(){
     var d = S.durum && K.d[S.durum];
-    if(!d){ $('otDur').innerHTML = '<div class="ot-bos">' + I('fa-solid fa-filter') + 'Üstteki seçiciden bir durum seçin; yolu şeritte vurgulanır, takip listesi o duruma iner.</div>'; return; }
+    $('otDur').hidden = !d; if(!d){ $('otDur').innerHTML = ''; return; } /* yalnız durum seçilince listenin üstünde görünür */
     var k = KAPI[d.t], r = function(a, b){ return '<div><span>' + a + '</span><b>' + b + '</b></div>'; };
-    $('otDur').innerHTML = '<div class="ot-yol-bas"><b>' + String(d.n).padStart(2, '0') + ' · ' + esc(S.durum) + '</b><span>' + esc(d.ne) + '</span></div><div class="sa-durum">'
+    $('otDur').innerHTML = '<div class="ot-yol-bas"><b>' + I('fa-solid fa-filter') + ' ' + String(d.n).padStart(2, '0') + ' · ' + esc(S.durum) + '</b><span>' + esc(d.ne) + '</span></div><div class="sa-durum">'
       + r('Kapı', '<span class="hv-tetik t-' + d.t + '">' + I(k[0]) + k[1] + '</span>') + r('Kaynak', esc(d.kaynak)) + r('Format', esc(d.fmt))
       + r('Mecralar', '<span class="mt-mecler">' + d.m.map(function(x){ return mecIk(MAD[x] || x); }).join('') + '</span>') + r('Sıklık', esc(saat(d.sik))) + r('Instagram yeri', esc(saat(d.ig))) + r('Diğer saatler', esc(saat(d.dm))) + '</div>'
       + '<div class="ot-dur-not">' + KARAR + '<span>kapı · sıklık, yer ve saatler PDF s. 5–9</span></div>';
@@ -238,8 +240,7 @@
 
   function ciz(){
     var L = kayitlar(), Ld = S.durum ? L.filter(function(r){ return r.durum === S.durum; }) : L;
-    if(S.sec === null && L.length){ var ilk = L.filter(function(r){ return r.tip === 'havuz' && r.bag.length; })[0] || L[0]; S.sec = ilk.id; }
-    kapilar(); serit(Ld); liste(Ld); yolculuk(L); secili();
+    kapilar(); serit(Ld); liste(Ld); secili();
   }
   function secici(){
     var ad = Object.keys(K.d).sort(function(p, q){ return K.d[p].n - K.d[q].n; });
@@ -258,7 +259,7 @@
     x = e.target.closest('[data-ot-dar]'); if(x){ var sr = $('otSerit'), iz = $('otSeritIz');
       if(sr.classList.contains('is-dar') && window.innerWidth <= 768){ var ub = document.querySelector('.pnl-top'); scrollBy({ top: iz.getBoundingClientRect().top - (ub ? ub.getBoundingClientRect().bottom : 0) - 8, behavior: 'smooth' }); return; } /* dar ekranda açık şerit ekranı kaplar: yerine gider */
       ELLE = sr.classList.contains('is-dar') ? false : null; yapis(); return; }
-    x = e.target.closest('[data-ot-sec]'); if(x){ S.sec = x.getAttribute('data-ot-sec'); ciz(); if(window.innerWidth < 1400){ var y = $('otYolKart'); if(y) y.scrollIntoView({ behavior: 'smooth', block: 'start' }); } }
+    x = e.target.closest('[data-ot-sec]'); if(x){ S.sec = x.getAttribute('data-ot-sec'); ciz(); yolculuk(kayitlar()); }
   });
   document.addEventListener('keydown', function(e){ if(e.key === 'Enter' && e.target.matches && e.target.matches('[data-ot-sec]')) e.target.click(); });
   function bas(){
