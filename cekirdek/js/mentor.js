@@ -18,6 +18,34 @@
   function derinlik(x){ return zincir(x).length - 1; }
   T.zincir = zincir; T.esc = esc; T.I = I; T.bildir = bildir; T.pik = pik; T.pad = pad; T.PL = PL; T.SEV = SEV;
 
+  /* ---------- modül logosu: veride görsel yolu (x.logo, proje köküne göre) ya da yüklenen görsel (data:) ----------
+     Karo = div + background-image + cover + center. Logosu olmayan modülde ad baş harfli nötr karo.
+     Gastro Kids: x.logoYazi === 'kids' iken markanın "kids" yazı karosu (V2-KIDS… blokları, .fa-children işaretiyle). */
+  var KOK = (function(){ try{ return new URL('../../', document.currentScript.src).href; }catch(e){ return '../../'; } })();
+  T.logo = function(x){ var l = x && x.logo; if(!l) return ''; return /^(data:|https?:|blob:)/.test(l) ? l : KOK + l; };
+  T.basHarf = function(ad){ var k = String(ad || '').trim().split(/\s+/).filter(Boolean); if(k.length > 1 && /^dada$/i.test(k[0])) k.shift(); return (k[0] || '?').charAt(0).toLocaleUpperCase('tr') + (k[1] ? k[1].charAt(0).toLocaleUpperCase('tr') : ''); };
+  T.karo = function(x, sinif, ek){
+    var c = 'mt-tile mt-logo' + (sinif ? ' ' + sinif : ''), u = T.logo(x); ek = ek ? ' ' + ek : '';
+    if(x && x.logoYazi === 'kids' && !x.logo) return '<span class="' + c + '"' + ek + '><i class="mt-lg-i fa-children" hidden aria-hidden="true"></i></span>';
+    if(u) return '<span class="' + c + '" style="background-image:url(\'' + esc(u) + '\')"' + ek + '></span>';
+    return '<span class="' + c + ' mt-logo-yok"' + ek + '><b>' + esc(T.basHarf(x && x.ad)) + '</b></span>';
+  };
+  /* uyumluluk köprüsü: bu dosyanın dışında karoyu hâlâ I(x.ikon) ile çizen ekranlar (Yayın Akışı rozeti, yetki matrisi) için.
+     x.ikon artık veri değil, sayılmayan (kaydedilmeyen) bir sınıf adıdır; karo görseli aşağıdaki üretilmiş stilden, yani yine x.logo'dan gelir. */
+  T.logoKopru = function(){
+    var css = '';
+    M.moduller.forEach(function(x){
+      Object.defineProperty(x, 'ikon', { configurable: true, enumerable: false, get: function(){ return 'mt-lg-i mt-lg-' + x.id + (x.logoYazi === 'kids' && !x.logo ? ' fa-children' : ''); }, set: function(){} });
+      if(x.logoYazi === 'kids' && !x.logo) return;
+      var s = '.mt-tile:has(>.mt-lg-' + x.id + ')', u = T.logo(x);
+      css += u ? s + '{background:#EEEDEA url("' + u.replace(/["\\\n]/g, '') + '") center/cover no-repeat!important}'
+        : s + '{background:#EEEDEA!important;color:#4A4741!important}' + s + '::after{content:"' + T.basHarf(x.ad).replace(/["\\]/g, '') + '";font-weight:800;font-size:.8em}';
+    });
+    var st = document.getElementById('mtLogoStil'); if(!st){ st = document.createElement('style'); st.id = 'mtLogoStil'; document.head.appendChild(st); }
+    st.textContent = css;
+  };
+  T.logoKopru();
+
   /* ---------- dinamik çekmece: MT.ac(başlık, alt, gövde, altCubuk) ---------- */
   T.ac = function(baslik, alt, govde, cubuk){
     var t = document.getElementById('mtDinamik');
@@ -53,7 +81,7 @@
     sirali.forEach(function(x){
       if(T.izinli.indexOf(x.id) === -1) return;
       h += '<button type="button" role="menuitem" class="mt-mod-oge d' + Math.min(derinlik(x), 2) + (x.id === T.mod ? ' is-sec' : '') + '" data-modul-sec="' + x.id + '"' + (x.id === T.mod ? ' aria-current="true"' : '') + '>'
-        + '<span class="mt-tile k-sm">' + I(x.ikon) + '</span><span class="mt-mod-ad"><b>' + esc(x.ad) + '</b><small>' + (x.ust ? esc(MOD[x.ust].ad) + ' altında · ' : 'Ana çatı · ') + esc(SEV[T.kisi.yetki[x.id]]) + '</small></span>'
+        + T.karo(x, 'k-sm') + '<span class="mt-mod-ad"><b>' + esc(x.ad) + '</b><small>' + (x.ust ? esc(MOD[x.ust].ad) + ' altında · ' : 'Ana çatı · ') + esc(SEV[T.kisi.yetki[x.id]]) + '</small></span>'
         + (x.id === T.mod ? I('fa-solid fa-check mt-mod-tik') : '') + '</button>';
     });
     mn.innerHTML = h + '</div>' + (T.kisi.admin ? '<div class="pmenu-div"></div><a href="moduller.html" class="mt-mod-yonet">' + I('fa-solid fa-sitemap') + 'Modülleri Yönet</a>' : '');
@@ -69,10 +97,11 @@
     var z = zincir(m);
     document.querySelectorAll('[data-modul-ad]').forEach(function(el){ el.textContent = m.ad; });
     document.querySelectorAll('[data-modul-iz]').forEach(function(el){ el.textContent = z.length > 1 ? z.slice(0, -1).map(function(x){ return x.ad; }).join(' › ') : 'Ana çatı'; });
-    document.querySelectorAll('[data-modul-ikon]').forEach(function(el){ el.className = m.ikon; });
+    document.querySelectorAll('[data-modul-ikon]').forEach(function(el){ var t = el.closest('.mt-tile'); if(t) t.setAttribute('data-modul-karo', ''); });
+    document.querySelectorAll('[data-modul-karo]').forEach(function(el){ el.outerHTML = T.karo(m, '', 'data-modul-karo'); });
     document.querySelectorAll('[data-mt-kisi-ad]').forEach(function(el){ el.textContent = T.kisi.ad; });
     document.querySelectorAll('[data-mt-iz]').forEach(function(el){
-      el.innerHTML = '<span class="mt-tile">' + I(m.ikon) + '</span><span class="mt-iz-yol">' + z.map(function(x, i){ return i === z.length - 1 ? '<b>' + esc(x.ad) + '</b>' : '<span>' + esc(x.ad) + '</span>' + I('fa-solid fa-chevron-right'); }).join('') + '</span>'
+      el.innerHTML = T.karo(m) + '<span class="mt-iz-yol">' + z.map(function(x, i){ return i === z.length - 1 ? '<b>' + esc(x.ad) + '</b>' : '<span>' + esc(x.ad) + '</span>' + I('fa-solid fa-chevron-right'); }).join('') + '</span>'
         + '<span class="mt-sev s-' + T.seviye + '" title="' + esc(M.seviye_ack[T.seviye]) + '">' + I('fa-solid fa-key') + esc(SEV[T.seviye]) + '</span>';
     });
     T.menuSay();
@@ -212,6 +241,20 @@
     if(e.target.closest('[data-tanim]')) setTimeout(function(){ yetki(); }, 30);
   }, true);
 
+  T.karoYenile = function(){ T.logoKopru(); modulMenu(); baglam(); };
   function bas(){ modulMenu(); kisiMenu(); baglam(); gonderi(); yetki(); }
   if(document.readyState === 'complete') setTimeout(bas, 0); else window.addEventListener('load', function(){ setTimeout(bas, 0); });
+})();
+
+/* V2-YENILE · Tarayıcının "Site yeniden yüklensin mi?" kutusu çıkmaz: kitin beforeunload uyarısı kbGecisOnayli ile susturulur.
+   Klavyeyle yenileme (F5, Ctrl/⌘+R) kaydedilmemiş değişiklik varsa panelin kendi onay penceresini açar. Tarayıcının yenile
+   düğmesi ve sekme kapatma sayfanın dışında kalır; orada pencere açılamaz, değişiklik sorulmadan bırakılır (vitrin prototipi). */
+(function(){
+  window.kbGecisOnayli = true;
+  document.addEventListener('keydown', function(e){
+    var yenile = e.key === 'F5' || ((e.metaKey || e.ctrlKey) && !e.altKey && (e.key === 'r' || e.key === 'R'));
+    if(!yenile || !window.kbKirliVar || !window.kbKirliVar() || !window.kbGecisOnayla) return;
+    e.preventDefault(); e.stopPropagation();
+    window.kbGecisOnayla(function(){ location.reload(); });
+  }, true);
 })();
