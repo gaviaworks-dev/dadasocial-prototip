@@ -101,7 +101,7 @@
     document.querySelectorAll('[data-modul-karo]').forEach(function(el){ el.outerHTML = T.karo(m, '', 'data-modul-karo'); });
     document.querySelectorAll('[data-mt-kisi-ad]').forEach(function(el){ el.textContent = T.kisi.ad; });
     document.querySelectorAll('[data-mt-iz]').forEach(function(el){
-      el.innerHTML = T.karo(m) + '<span class="mt-iz-yol">' + z.map(function(x, i){ return i === z.length - 1 ? '<b>' + esc(x.ad) + '</b>' : '<span>' + esc(x.ad) + '</span>' + I('fa-solid fa-chevron-right'); }).join('') + '</span>'
+      el.innerHTML = '<span class="mt-iz-yol">' /* logo yok: seçili marka üst çubuktaki seçicide zaten görünüyor */ + z.map(function(x, i){ return i === z.length - 1 ? '<b>' + esc(x.ad) + '</b>' : '<span>' + esc(x.ad) + '</span>' + I('fa-solid fa-chevron-right'); }).join('') + '</span>'
         + '<span class="mt-sev s-' + T.seviye + '" title="' + esc(M.seviye_ack[T.seviye]) + '">' + I('fa-solid fa-key') + esc(SEV[T.seviye]) + '</span>';
     });
     T.menuSay();
