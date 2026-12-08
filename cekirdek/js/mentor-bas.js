@@ -67,7 +67,8 @@
   var pp = (window.PANEL || {}).personalar || {}; Object.keys(pp).forEach(function(k){ pp[k] = per; });
 
   /* ---------- modül izolasyonu + yorum durum kayıtları (çekirdek liste kurulmadan önce) ---------- */
-  var YDUR = { bekleyen: ['wait', 'Onay Bekliyor'], yanit: ['info', 'Yanıt Bekliyor'], yayinda: ['ok', 'Yayında'], gizli: ['off', 'Gizli'], spam: ['warm', 'Spam'], cop: ['off', 'Çöp'] };
+  /* bekleyen = İncelenecek: yasaklı etikete takılıp mecrada gizlenen ya da yalnız işaretlenen yorum, ekip bakacak (onay adımı yok). cop = mecradan silindi. */
+  var YDUR = { bekleyen: ['wait', 'İncelenecek'], yanit: ['info', 'Yanıt Bekliyor'], yayinda: ['ok', 'Yayında'], gizli: ['off', 'Gizli'], spam: ['warm', 'Spam'], cop: ['off', 'Silindi'] };
   window.MT.YDUR = YDUR;
   window.MT.ayikla = function(){
     document.querySelectorAll('[data-modul]').forEach(function(el){ var v = el.getAttribute('data-modul'); if(v !== mod && v !== '*') el.remove(); });
