@@ -1,0 +1,9 @@
+# Proje notu ve sistem dosyaları açık depoya girmez
+CLAUDE.md
+.DS_Store
+# Arşiv, yedek ve belge dosyaları
+*.zip
+*.pdf
+*.bak
+.env*
+__pycache__/

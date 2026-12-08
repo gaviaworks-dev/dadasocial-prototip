@@ -1,0 +1,303 @@
+[
+ {
+  "ad": "İçerik Durumları",
+  "kaliplar": [
+   {
+    "ad": "Tarif",
+    "alt": [
+     "A · Vitrin",
+     "B · Çerçeve",
+     "C · Reçete",
+     "D · Şerit",
+     "H · Üst bant",
+     "I · Alt kart",
+     "J · Altyazı blokları"
+    ],
+    "surum": 2
+   },
+   {
+    "ad": "Adım Adım Tarif",
+    "alt": [
+     "A · kapak",
+     "B · etiketli",
+     "C · iç slayt",
+     "D · mozaik",
+     "H · Üst bant",
+     "I · Alt kart",
+     "J · Altyazı blokları"
+    ],
+    "surum": 2
+   },
+   {
+    "ad": "Mutfak Sırrı",
+    "alt": [
+     "A · Vitrin",
+     "B · Şerit",
+     "C · Çerçeve",
+     "D · etiketli",
+     "H · Üst bant",
+     "I · Alt kart",
+     "J · Altyazı blokları"
+    ],
+    "surum": 2
+   },
+   {
+    "ad": "Bugün Ne Pişirsem?",
+    "alt": [
+     "A · Story",
+     "B · gönderi",
+     "C · Vitrin",
+     "D · Story çerçeve",
+     "H · Üst bant",
+     "I · Alt kart",
+     "J · Altyazı blokları"
+    ],
+    "surum": 2
+   },
+   {
+    "ad": "Püf Noktası",
+    "alt": [
+     "A · Rakam",
+     "B · etiketli",
+     "C · Şerit",
+     "D · Reçete",
+     "H · Üst bant",
+     "I · Alt kart",
+     "J · Altyazı blokları"
+    ],
+    "surum": 2
+   },
+   {
+    "ad": "Malzeme Kartı",
+    "alt": [
+     "A · etiketli",
+     "B · mozaik",
+     "C · Reçete",
+     "D · Vitrin kapak",
+     "H · Üst bant",
+     "I · Alt kart",
+     "J · Altyazı blokları"
+    ],
+    "surum": 2
+   },
+   {
+    "ad": "Besin Değeri",
+    "alt": [
+     "A · Rakam",
+     "B · etiketli",
+     "C · Reçete",
+     "D · Şerit",
+     "H · Üst bant",
+     "I · Alt kart",
+     "J · Altyazı blokları"
+    ],
+    "surum": 2
+   },
+   {
+    "ad": "Şefin Tarifi",
+    "alt": [
+     "A · seri kartı",
+     "B · Reçete",
+     "C · Vitrin",
+     "D · Çerçeve",
+     "H · Üst bant",
+     "I · Alt kart",
+     "J · Altyazı blokları"
+    ],
+    "surum": 2
+   },
+   {
+    "ad": "Sizden Gelenler",
+    "alt": [
+     "A · seri kartı",
+     "B · Vitrin",
+     "C · Story çerçeve",
+     "D · mozaik",
+     "H · Üst bant",
+     "I · Alt kart",
+     "J · Altyazı blokları"
+    ],
+    "surum": 2
+   },
+   {
+    "ad": "Özel Gün ve Bayram Sofrası",
+    "alt": [
+     "A · mozaik",
+     "B · Rakam",
+     "C · Story mozaik",
+     "D · Çerçeve",
+     "H · Üst bant",
+     "I · Alt kart",
+     "J · Altyazı blokları"
+    ],
+    "surum": 2
+   },
+   {
+    "ad": "Video ve Reels Kapağı",
+    "alt": [
+     "A · Çerçeve",
+     "B · Rakam",
+     "C · Şerit",
+     "D · Vitrin",
+     "H · Üst bant",
+     "I · Alt kart",
+     "J · Altyazı blokları"
+    ],
+    "surum": 2
+   }
+  ]
+ },
+ {
+  "ad": "Uygulama Durumları",
+  "kaliplar": [
+   {
+    "ad": "Mutfak Asistanı",
+    "alt": [
+     "A · etiketli",
+     "B · Vitrin",
+     "C · gönderi",
+     "D · Şerit",
+     "H · Üst bant",
+     "I · Alt kart",
+     "J · Altyazı blokları"
+    ],
+    "surum": 2
+   },
+   {
+    "ad": "Tabaktan Tarife",
+    "alt": [
+     "A · etiketli",
+     "B · Çerçeve",
+     "C · Vitrin",
+     "D · Reçete",
+     "H · Üst bant",
+     "I · Alt kart",
+     "J · Altyazı blokları"
+    ],
+    "surum": 2
+   },
+   {
+    "ad": "Dolapta Ne Var",
+    "alt": [
+     "A · etiketli",
+     "B · Rakam",
+     "C · gönderi",
+     "D · mozaik",
+     "H · Üst bant",
+     "I · Alt kart",
+     "J · Altyazı blokları"
+    ],
+    "surum": 2
+   },
+   {
+    "ad": "Kilerim",
+    "alt": [
+     "A · Rakam",
+     "B · etiketli",
+     "C · Reçete",
+     "D · Vitrin",
+     "E · Reels şerit",
+     "H · Üst bant",
+     "I · Alt kart",
+     "J · Altyazı blokları"
+    ],
+    "surum": 2
+   },
+   {
+    "ad": "Alışveriş Listesi",
+    "alt": [
+     "A · Reçete",
+     "B · etiketli",
+     "C · Rakam",
+     "D · Vitrin",
+     "H · Üst bant",
+     "I · Alt kart",
+     "J · Altyazı blokları"
+    ],
+    "surum": 2
+   },
+   {
+    "ad": "Yemek Modu",
+    "alt": [
+     "A · mozaik",
+     "B · Vitrin",
+     "C · Çerçeve",
+     "D · Şerit",
+     "E · etiketli",
+     "H · Üst bant",
+     "I · Alt kart",
+     "J · Altyazı blokları"
+    ],
+    "surum": 2
+   },
+   {
+    "ad": "Menü Kurma ve Çok Tarifli Pişirme",
+    "alt": [
+     "A · mozaik",
+     "B · Reçete",
+     "C · Rakam",
+     "D · Vitrin",
+     "H · Üst bant",
+     "I · Alt kart",
+     "J · Altyazı blokları"
+    ],
+    "surum": 2
+   },
+   {
+    "ad": "Haftalık Plan · Pro",
+    "alt": [
+     "A · Pro",
+     "B · Pro",
+     "C · Pro",
+     "D · Pro",
+     "H · Pro",
+     "I · Pro",
+     "J · Pro"
+    ],
+    "surum": 2
+   },
+   {
+    "ad": "Mutfak Defteri",
+    "alt": [
+     "A · Vitrin",
+     "B · mozaik",
+     "C · Rakam",
+     "D · Çerçeve",
+     "H · Üst bant",
+     "I · Alt kart",
+     "J · Altyazı blokları"
+    ],
+    "surum": 2
+   }
+  ]
+ },
+ {
+  "ad": "Kurumsal Durumlar",
+  "kaliplar": [
+   {
+    "ad": "Duyuru",
+    "alt": [
+     "A · Vitrin",
+     "B · seri kartı",
+     "C · Story çerçeve",
+     "D · Şerit",
+     "H · Üst bant",
+     "I · Alt kart",
+     "J · Altyazı blokları"
+    ],
+    "surum": 2
+   },
+   {
+    "ad": "Dada Ekosistemi · Ortak Gönderi",
+    "alt": [
+     "A · Gastro × Diet",
+     "B · Gastro × Gourmet",
+     "C · Gastro × Fit",
+     "D · Gastro × Diet",
+     "E · Gastro × Gourmet"
+    ],
+    "surum": 2
+   }
+  ]
+ }
+]
