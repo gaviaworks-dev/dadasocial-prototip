@@ -33,7 +33,7 @@
     return '<tr><td class="kb-ana" style="min-width:330px"><div style="display:flex;gap:12px;align-items:center"><span class="pstat warm" style="min-width:30px;justify-content:center">' + (i + 1) + '</span><span class="rcp-thumb" style="background-image:url(' + GOR + v.gorsel + '.jpg)"></span><div style="min-width:0"><div class="rcp-name" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:270px" title="' + esc(v.baslik) + '">' + esc(v.baslik) + '</div><div class="rcp-by"><span class="kb-ai-etk">' + I(DIK[v.durum] || 'fa-solid fa-layer-group') + esc(v.durum) + '</span></div></div></div></td>'
       + '<td class="kb-gizle-m" style="white-space:nowrap">' + esc(D.kaynak) + '</td><td><span class="mt-mecler" style="display:inline-flex;gap:8px">' + D.m.map(function(x){ return '<span title="' + x + '">' + I(MIK[x] || 'fa-solid fa-share-nodes') + '</span>'; }).join('') + '</span></td>'
       + '<td class="kb-gizle-m">' + esc(D.ig) + '</td><td class="kb-gizle-m"><span class="pstat ' + (yer ? 'info' : 'warm') + '">' + (yer ? 'Sırada' : 'Bugün yer yok') + '</span></td>'
-      + '<td><div style="display:flex;gap:6px;justify-content:flex-end;flex-wrap:nowrap">' + b('yukari', 'fa-solid fa-arrow-up', 'Yukarı al', i === 0) + b('asagi', 'fa-solid fa-arrow-down', 'Aşağı al', i === n - 1) + '<a class="ia-btn" href="gonderi.html" title="Düzenle" aria-label="Düzenle">' + I('fa-solid fa-pen') + '</a>' + b('cikar', 'fa-solid fa-ban', 'Sıradan çıkar') + '</div></td></tr>';
+      + '<td><div style="display:flex;gap:6px;justify-content:flex-end;flex-wrap:nowrap">' + b('yukari', 'fa-solid fa-arrow-up', 'Yukarı al', i === 0) + b('asagi', 'fa-solid fa-arrow-down', 'Aşağı al', i === n - 1) + '<a class="ia-btn" href="gonderi.html?taslak=' + v.id + '" title="Düzenle" aria-label="Düzenle">' + I('fa-solid fa-pen') + '</a>' + b('cikar', 'fa-solid fa-ban', 'Sıradan çıkar') + '</div></td></tr>';
   }
   function ciz(){
     var esc = T.esc, I = T.I;
@@ -49,7 +49,7 @@
     $('hvGovde').innerHTML = g.length ? g.map(function(v, i){
       if(S.hal === 'sira') return siraSatir(v, i, g.length);
       var D = (K && K.d[v.durum]) || { kaynak: '—', m: [], ig: '' }, t = TET[v.tetik], pu = 70 + (v.id.charCodeAt(1) * 7 + v.id.length * 5) % 29;
-      var ey = '<a class="ia-btn" href="gonderi.html" title="Aç ve düzenle" aria-label="Aç ve düzenle">' + I('fa-solid fa-pen') + '</a>';
+      var ey = '<a class="ia-btn" href="gonderi.html?taslak=' + v.id + '" title="Aç ve düzenle" aria-label="Aç ve düzenle">' + I('fa-solid fa-pen') + '</a>';
       if(v.hal === 'taslak') ey += '<button type="button" class="ia-btn" data-hv-is="onay" data-hv-id="' + v.id + '" title="Onayla" aria-label="Onayla">' + I('fa-solid fa-check') + '</button><button type="button" class="ia-btn" data-hv-is="red" data-hv-id="' + v.id + '" title="Reddet" aria-label="Reddet">' + I('fa-solid fa-xmark') + '</button>';
       else ey += '<button type="button" class="ia-btn" data-hv-is="taslak" data-hv-id="' + v.id + '" title="Taslağa Al" aria-label="Taslağa Al">' + I('fa-solid fa-rotate-left') + '</button>';
       return '<tr><td class="kb-ana" style="min-width:330px"><div style="display:flex;gap:12px;align-items:center"><span class="rcp-thumb" style="background-image:url(' + GOR + v.gorsel + '.jpg)"></span><div style="min-width:0"><div class="rcp-name" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:270px" title="' + esc(v.baslik) + '">' + esc(v.baslik) + '</div><div class="rcp-by"><span class="kb-ai-etk">' + I(DIK[v.durum] || 'fa-solid fa-layer-group') + esc(v.durum) + '</span></div></div></div></td>'
@@ -71,7 +71,7 @@
       ciz(); return;
     }
     /* hv-satir-ac: satırın kendisine tıklamak içeriği Gönderi ekranında açar */
-    if(!e.target.closest('a,button,[data-hv-is],[data-hv-sira]')){ var sr = e.target.closest('tbody tr'); if(sr && sr.querySelector('.rcp-thumb')){ location.href = 'gonderi.html'; return; } }
+    if(!e.target.closest('a,button,[data-hv-is],[data-hv-sira]')){ var sr = e.target.closest('tbody tr'); if(sr && sr.querySelector('.rcp-thumb')){ var ah = sr.querySelector('a[href^="gonderi.html"]'); location.href = ah ? ah.getAttribute('href') : 'gonderi.html'; return; } }
     x = e.target.closest('[data-hv-is]'); if(x){
       var v = VERI.filter(function(r){ return r.id === x.getAttribute('data-hv-id'); })[0], is = x.getAttribute('data-hv-is'); if(!v) return;
       var once = v.hal; v.hal = is; sakli[v.id] = is; try{ localStorage.setItem('mtHavuz', JSON.stringify(sakli)); }catch(err){}

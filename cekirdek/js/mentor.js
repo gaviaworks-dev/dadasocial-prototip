@@ -221,7 +221,38 @@
     document.addEventListener('change', function(e){ if(e.target.name === 'gnZaman') planCiz(); });
     document.querySelectorAll('.kb-kaydet [data-kaydet]').forEach(function(b){ b.addEventListener('click', function(){ if(b.disabled || b.classList.contains('mt-kilitli') || b.classList.contains('is-pasif') || b.getAttribute('aria-disabled') === 'true') return; kaydet(b.getAttribute('data-kaydet-tur') === 'taslak' ? 'taslak' : 'yayin'); }); });
     document.title = 'Gönderi oluştur · ' + m.ad + ' · Dada Mentor Yönetim Paneli';
+    uretKur(S, ta, btn);
   }
+
+  /* ---------- V2-URET · yeni gönderi boş açılır; kalıp seçilip "Üret"e basılınca AI metinleri kalıp iskeletinden yazar.
+     "Yeniden Üret" yalnız üretilmiş taslakta (Havuz'dan ?taslak= ile gelen ya da Üret'e basılmış) görünür. Görsel AI ile çizilmez:
+     kalıbın tasarımına kaynak içeriğin fotoğrafı yerleşir. Prototipte üretilen metin, kalıbın örnek metnidir. ---------- */
+  function uretKur(S, ta, btn){
+    var q = new URLSearchParams(location.search), taslak = q.get('taslak'), uretildi = !!taslak;
+    var dug = S.querySelector('[data-sosyal-uret]'), bantAI = document.querySelector('.kb-bant.bilgi .fa-robot'), adim = document.querySelector('.mt-ai-adimlar');
+    bantAI = bantAI && bantAI.closest('.kb-bant'); var adimRow = adim && adim.closest('.frow');
+    var bantYeni = document.createElement('div'); bantYeni.className = 'kb-bant bilgi dash-row';
+    bantYeni.innerHTML = I('fa-solid fa-wand-magic-sparkles') + '<span><b>Yeni gönderi · henüz üretilmedi.</b> Konsept, kalıp ve alt türü seçip <b>Üret</b>\'e basın: AI her mecranın metnini kalıbın iskeletinden yazar; görsel, kalıbın tasarımına kaynağın kendi fotoğrafıyla yerleşir.</span>';
+    if(bantAI) bantAI.parentNode.insertBefore(bantYeni, bantAI);
+    var h1 = document.querySelector('.pnl-page-head h1'); if(h1 && taslak) h1.textContent = 'Taslağı Düzenle';
+    function serbest(){ var r = document.querySelector('input[name="gnKaynak"]:checked'); return r && r.value === 'serbest'; }
+    function hepsi(f){ var on = S.querySelector('.kb-platform.is-on'); btn.forEach(function(p){ if(p.classList.contains('is-video-yok')) return; p.click(); ta.value = f(p); ta.dispatchEvent(new Event('input', { bubbles: true })); }); if(on) on.click(); }
+    function goster(){
+      if(bantAI) bantAI.hidden = !uretildi; bantYeni.hidden = uretildi || serbest(); if(adimRow) adimRow.hidden = !uretildi;
+      var kd = document.querySelector('.kb-kaydet .kk-durum'); if(kd) kd.innerHTML = uretildi ? I('fa-solid fa-robot') + '<span>AI taslağı · henüz onaylanmadı</span>' : serbest() ? I('fa-solid fa-pen-nib') + '<span>Serbest gönderi · metni her mecra için yazın</span>' : I('fa-solid fa-wand-magic-sparkles') + '<span>Yeni gönderi · henüz üretilmedi</span>';
+      if(dug){ dug.hidden = serbest(); dug.innerHTML = I('fa-solid fa-wand-magic-sparkles') + (uretildi ? 'Yeniden Üret' : 'Üret'); dug.classList.toggle('btn-acc', !uretildi); dug.classList.toggle('btn-ghost', uretildi); }
+    }
+    if(!uretildi) hepsi(function(){ return ''; });
+    goster();
+    document.addEventListener('change', function(e){ if(e.target.name === 'gnKaynak') goster(); });
+    if(dug) dug.addEventListener('click', function(e){
+      if(uretildi) return; /* yeniden üretme: kitin kendi düğmesi (yalnız açık mecra) */
+      e.preventDefault(); e.stopImmediatePropagation();
+      var a = aktifKalip(); if(!a || !a.kp){ bildir('Önce bir kalıp seçin; metin kalıbın iskeletinden üretilir', 'hata'); return; }
+      hepsi(function(p){ return p.dataset.aiMetin || ''; }); uretildi = true; goster();
+      T.iz('Gönderi üretildi', a.kp.ad + (a.at ? ' · ' + a.at : ''), '—', 'AI metin · ' + btn.filter(function(p){ return p.dataset.aiMetin; }).length + ' mecra');
+      bildir('Metinler ' + a.kp.ad + ' kalıbından üretildi; görsel kalıba yerleşti (AI · prototip)');
+    }, true);  }
 
   /* ---------- tıklamalar ---------- */
   document.addEventListener('click', function(e){
