@@ -52,23 +52,25 @@
   document.addEventListener('keydown', function(e){ var b = document.getElementById('mkBuyuk'); if(b && e.key === 'Escape') b.remove(); });
   function onizle(){
     var D = K.d[st.d], A = D && (D.alts[st.a] || D.alts[0]), f = FM.filter(function(x){ return x[0] === st.f; })[0] || FM[0];
-    /* mk-sigdir: önizleme sağ sütunun görünen yüksekliğine tam sığar; tıklayınca büyük açılır */
-    var yan = kart.closest('aside'), sabit = yan && getComputedStyle(yan).position === 'sticky', bos = (sabit ? yan.clientHeight : 860) - kart.offsetHeight - 112;
+    /* mk-genis: önizleme yüksekliğe göre değil sütun genişliğine göre boyutlanır; sığmazsa sağ sütun kendi içinde kayar (küçültme yok); tıklayınca büyük açılır */
     var ozk = document.querySelector('[data-sosyal-onizle]'), kutu = document.getElementById('mkOz');
     var etk = kart.parentNode.querySelector('.pc-head > :last-child'); if(etk && etk.tagName !== 'H2'){ if(etk.dataset.as == null) etk.dataset.as = etk.innerHTML; if(f[0] === '45' || !A) etk.innerHTML = etk.dataset.as; else etk.innerHTML = f[0] === '916' ? '<i class="fa-brands fa-instagram" aria-hidden="true"></i> Instagram Reels' : '<i class="fa-brands fa-pinterest" aria-hidden="true"></i> Pinterest pini'; }
     if(ozk && A && f[0] !== '45'){
       if(!kutu){ kutu = document.createElement('div'); kutu.id = 'mkOz'; kutu.title = 'Büyütmek için tıklayın'; ozk.parentNode.insertBefore(kutu, ozk); }
       ozk.style.display = 'none';
       var ta = document.querySelector('.kb-kap textarea, main textarea'), met = ((ta && ta.value) || '').split('\n')[0];
-      var H = f[0] === '916' ? Math.max(300, Math.min(540, bos - 30)) : Math.max(210, Math.min(400, bos - 128)), kk = st.d + '|' + st.a + '|' + f[0] + '|' + met + '|' + H;
+      /* Pin: sütun genişliği, en fazla 340 · Reels: telefon en az 300, en fazla 360 genişlik */
+      var sut = (kutu.parentNode && kutu.parentNode.clientWidth) || 300, W = f[0] === '916' ? Math.max(300, Math.min(360, sut)) : Math.min(340, sut);
+      var H = Math.round(W * f[3] / f[2]), kk = st.d + '|' + st.a + '|' + f[0] + '|' + met + '|' + H;
       if(kutu.dataset.k !== kk){ kutu.dataset.k = kk; kutu.className = f[0] === '916' ? 'mo-reels' : 'mo-pin'; kutu.innerHTML = cerceve(A, f, H, met); }
       return;
     }
     if(kutu) kutu.remove(); if(ozk) ozk.style.display = '';
     document.querySelectorAll('[data-sosyal-onizle] .ksk-gorsel, [data-sosyal-onizle] .ksp-gorsel').forEach(function(el){
       if(!A){ if(el.dataset.mk){ el.innerHTML = ''; delete el.dataset.mkw; ['aspect-ratio','height','max-height','padding','width','margin-left','margin-right'].forEach(function(k){ el.style.removeProperty(k); }); el.style.backgroundImage = 'url(../../veri/gorsel/gastro.jpg)'; delete el.dataset.mk; } return; }
-      /* uzun formatlar (Reels, Pin) kartın altından taşmasın: yükseklik 400 pikselle sınırlı, görsel ortalanır */
-      var pw = (el.parentNode && el.parentNode.clientWidth) || 300, w = Math.min(el.dataset.mkw ? +el.dataset.mkw : (el.clientWidth || pw), Math.round(Math.max(170, Math.min(400, bos - 235)) * f[2] / f[3])); if(!el.dataset.mkw) el.dataset.mkw = el.clientWidth || pw; el.style.setProperty('width', w + 'px', 'important'); el.style.setProperty('margin-left', 'auto', 'important'); el.style.setProperty('margin-right', 'auto', 'important');
+      /* görsel gönderi kartındaki yerinin tam genişliğini kaplar; yükseklik orana göre */
+      ['width', 'margin-left', 'margin-right'].forEach(function(k){ el.style.removeProperty(k); });
+      var w = el.clientWidth || (el.parentNode && el.parentNode.clientWidth) || 300;
       var key = st.d + '|' + st.a + '|' + f[0] + '|' + w; if(el.dataset.mk === key) return; el.dataset.mk = key;
       el.style.backgroundImage = 'none'; el.style.setProperty('aspect-ratio', 'auto', 'important'); el.style.setProperty('height', Math.round(w * f[3] / f[2]) + 'px', 'important'); el.style.setProperty('max-height', 'none', 'important'); el.style.setProperty('padding', '0', 'important'); el.style.position = 'relative'; el.style.overflow = 'hidden';
       el.innerHTML = '<div style="position:absolute;left:0;top:0;transform-origin:0 0;width:' + f[2] + 'px;height:' + f[3] + 'px;transform:scale(' + (w / f[2]) + ')">' + (A.f[f[0]] || A.f['45']).replace(/@@(\w+)@@/g, function(_, x){ return GOR + x + (x === 'ikon' ? '.png' : '.jpg'); }) + '</div>';
