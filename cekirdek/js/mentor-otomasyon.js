@@ -114,25 +114,32 @@
           + '<b class="ot-as-ad">' + a.ad + '</b><span class="ot-as-ack">' + a.ack + '</span><span class="ot-as-say">' + say[i].n + '</span><span class="ot-as-alt">' + say[i].alt + '</span></button>'
           + '<button type="button" class="ia-btn ot-as-bilgi" data-ot-cek="' + i + '" title="' + a.ad + ': kurallar ve örnekler" aria-label="' + a.ad + ' aşamasının ayrıntısı">' + I('fa-solid fa-circle-info') + '</button></li>';
       }).join('') + '</ol>'
-      + '<div class="ot-lejant">' + I('fa-solid fa-scale-balanced') + '<span>PDF\'te olmayan adımlar: giriş kapısı, içerik seçimi, onay ve otomatik yayın · karar Yasin Bey\'de</span></div>';
-    mini(say);
+      + '<div class="ot-lejant">' + I('fa-solid fa-scale-balanced') + '<span>PDF\'te olmayan adımlar: giriş kapısı, içerik seçimi, onay ve otomatik yayın · karar Yasin Bey\'de</span></div>'
+      + '<div class="ot-dar-sat">' + '<span class="ot-dar-bas">' + I('fa-solid fa-route') + '<b>Akış</b></span><div class="ot-dar-l">' + AS.map(function(a, i){
+          return '<button type="button" class="ot-dar-as' + (S.as === i ? ' is-on' : '') + '" data-ot-as="' + i + '" aria-pressed="' + (S.as === i) + '" title="' + a.ad + ' · ' + esc(say[i].alt.replace(/<[^>]+>/g, '')) + '"><span class="ot-as-no">' + (i + 1) + '</span><span class="ot-dar-ad">' + a.ad + '</span><b>' + say[i].n + '</b></button>';
+        }).join('') + '</div><button type="button" class="ia-btn ot-dar-dug" data-ot-dar title="Akışı genişlet" aria-label="Akışı genişlet">' + I('fa-solid fa-chevron-down') + '</button></div>';
+    var ac = $('otSerit').querySelector('.pc-head'); if(ac) ac.insertAdjacentHTML('beforeend', '<button type="button" class="ia-btn ot-dar-dug" data-ot-dar title="Akışı daralt ya da genişlet" aria-label="Akışı daralt ya da genişlet">' + I('fa-solid fa-chevron-up') + '</button>');
+    yapis();
   }
 
-  /* ---------- küçük akış: şerit ekrandan çıkınca üst barın altında sabit, daraltılmış hali (aynı süzgeç) ---------- */
-  function mini(say){
-    var m = $('otMini'); if(!m){ m = document.createElement('div'); m.id = 'otMini'; m.className = 'ot-mini'; m.setAttribute('aria-label', 'Akış, daraltılmış'); m.hidden = true; document.body.appendChild(m); }
-    m.innerHTML = '<span class="ot-mini-bas">' + I('fa-solid fa-route') + '<b>Akış</b></span><div class="ot-mini-l">' + AS.map(function(a, i){
-        return '<button type="button" class="ot-mini-as' + (S.as === i ? ' is-on' : '') + '" data-ot-as="' + i + '" aria-pressed="' + (S.as === i) + '" title="' + a.ad + ' · ' + T.esc(say[i].alt.replace(/<[^>]+>/g, '')) + '"><span class="ot-as-no">' + (i + 1) + '</span><span class="ot-mini-ad">' + a.ad + '</span><b>' + say[i].n + '</b></button>';
-      }).join('') + '</div><button type="button" class="ia-btn ot-mini-ac" data-ot-mini-ac title="Akışı genişlet" aria-label="Akışı genişlet">' + I('fa-solid fa-chevron-down') + '</button>';
-    yerles();
+  /* ---------- yapışık akış: şerit kartı üst barın altında yapışır; aşağı inince kendiliğinden daralır (tek satır),
+     daraltma düğmesiyle elle açılıp kapanır. Akıştaki yeri (yükseklik) sabit kalır: daralınca fark alt boşluğa yazılır, sayfa zıplamaz. ---------- */
+  var YH = 0, MB = 0, DH = 56, ELLE = null; /* YH: açık yükseklik · MB: kendi alt boşluğu · DH: dar satır yüksekliği · ELLE: false = yapışıkken elle açıldı */
+  function yapis(){
+    var sr = $('otSerit'), iz = $('otSeritIz'); if(!sr) return;
+    if(!iz){ iz = document.createElement('div'); iz.id = 'otSeritIz'; iz.setAttribute('aria-hidden', 'true'); sr.parentNode.insertBefore(iz, sr); }
+    var ustB = document.querySelector('.pnl-top'), ust = (ustB ? Math.max(0, ustB.getBoundingClientRect().bottom) : 0) + 8;
+    if(!YH || (!sr.classList.contains('is-dar') && !sr.classList.contains('is-elle'))){ sr.classList.remove('is-dar', 'is-elle'); sr.style.marginBottom = ''; YH = sr.offsetHeight; MB = parseFloat(getComputedStyle(sr).marginBottom) || 0; }
+    var gecti = iz.getBoundingClientRect().top + YH < ust + DH; /* kart üst barın altına çekildi: yerine tek satırlık yapışık akış gelir */
+    if(!gecti || window.innerWidth <= 768) ELLE = null;
+    var dar = gecti && ELLE !== false, elle = gecti && ELLE === false;
+    sr.classList.toggle('is-dar', dar); sr.classList.toggle('is-elle', elle); sr.classList.toggle('is-yapisik', dar || elle);
+    if(dar) DH = sr.offsetHeight || DH;
+    if(elle){ YH = sr.offsetHeight; } /* elle açılan şerit içeriği değişmiş olabilir: ayrılan yer güncellenir */
+    sr.style.marginBottom = dar ? MB + Math.max(0, YH - sr.offsetHeight) + 'px' : '';
+    sr.querySelectorAll('.ot-dar-dug').forEach(function(b){ b.setAttribute('aria-expanded', String(!dar)); b.querySelector('i').className = 'fa-solid ' + (dar ? 'fa-chevron-down' : 'fa-chevron-up'); });
   }
-  function yerles(){
-    var m = $('otMini'), sr = $('otSerit'), ust = document.querySelector('.pnl-top'); if(!m || !sr) return;
-    var r = sr.getBoundingClientRect(), u = ust ? Math.max(0, ust.getBoundingClientRect().bottom) : 0, goster = r.bottom < u + 8;
-    m.hidden = !goster; if(!goster) return;
-    m.style.top = (u + 8) + 'px'; m.style.left = r.left + 'px'; m.style.width = r.width + 'px';
-  }
-  window.addEventListener('scroll', yerles, { passive: true }); window.addEventListener('resize', yerles);
+  window.addEventListener('scroll', yapis, { passive: true }); window.addEventListener('resize', function(){ YH = 0; var sr = $('otSerit'); if(sr){ sr.classList.remove('is-dar'); sr.style.marginBottom = ''; } yapis(); });
 
   /* ---------- ilerleme göstergesi ---------- */
   function ilerle(r){
@@ -241,12 +248,16 @@
   }
   document.addEventListener('kb-secim', function(e){ if(!e.target.closest || !e.target.closest('#otDurum')) return; S.durum = (e.detail && e.detail.deger) || ''; S.s = 1; ciz(); });
   document.addEventListener('click', function(e){
-    var x = e.target.closest('[data-ot-as]'); if(x){ var i = +x.getAttribute('data-ot-as'); S.as = S.as === i ? null : i; S.s = 1; ciz(); return; }
+    var x = e.target.closest('[data-ot-as]'); if(x){ var i = +x.getAttribute('data-ot-as'); S.as = S.as === i ? null : i; S.s = 1; ciz();
+      var sr = $('otSerit'), lk = $('otListeKart'); if(sr && lk && sr.classList.contains('is-dar')){ var t = lk.getBoundingClientRect().top - sr.getBoundingClientRect().bottom - 12; if(t < 0) scrollBy({ top: t, behavior: 'smooth' }); } /* dar akıştan süzünce liste başı görünür */
+      return; }
     x = e.target.closest('[data-ot-cek]'); if(x){ cekmece(+x.getAttribute('data-ot-cek')); return; }
     x = e.target.closest('[data-ot-listele]'); if(x){ S.as = +x.getAttribute('data-ot-listele'); S.s = 1; T.kapat(); ciz(); var k = $('otListeKart'); if(k) k.scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
     x = e.target.closest('[data-ot-temizle]'); if(x){ if(x.getAttribute('data-ot-temizle') === 'as') S.as = null; else { S.durum = ''; secici(); } S.s = 1; ciz(); return; }
     x = e.target.closest('#otSayfa [data-v2-s]'); if(x){ S.s = +x.getAttribute('data-v2-s'); ciz(); return; }
-    x = e.target.closest('[data-ot-mini-ac]'); if(x){ var sr = $('otSerit'); if(sr) sr.scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
+    x = e.target.closest('[data-ot-dar]'); if(x){ var sr = $('otSerit'), iz = $('otSeritIz');
+      if(sr.classList.contains('is-dar') && window.innerWidth <= 768){ var ub = document.querySelector('.pnl-top'); scrollBy({ top: iz.getBoundingClientRect().top - (ub ? ub.getBoundingClientRect().bottom : 0) - 8, behavior: 'smooth' }); return; } /* dar ekranda açık şerit ekranı kaplar: yerine gider */
+      ELLE = sr.classList.contains('is-dar') ? false : null; yapis(); return; }
     x = e.target.closest('[data-ot-sec]'); if(x){ S.sec = x.getAttribute('data-ot-sec'); ciz(); if(window.innerWidth < 1400){ var y = $('otYolKart'); if(y) y.scrollIntoView({ behavior: 'smooth', block: 'start' }); } }
   });
   document.addEventListener('keydown', function(e){ if(e.key === 'Enter' && e.target.matches && e.target.matches('[data-ot-sec]')) e.target.click(); });
