@@ -4,21 +4,24 @@
   var GOR = '../../veri/gorsel/kalip/';
   var TET = { olay: ['fa-solid fa-bolt', 'Olay'], takvim: ['fa-solid fa-calendar-day', 'Takvim'], elle: ['fa-solid fa-hand', 'Elle'] };
   var HAM = T.mod === 'gastro' && K ? [
-    ['h1', 'Şefin Tarifi', 'Friuli usulü çıtır peynir krebi: Frico', 'olay', 'Berkan Güneş tarif yayınladı', '07.12.2026 21.40', 'frico', 'taslak'],
-    ['h2', 'Tarif', 'Modena usulü Tigelle', 'olay', 'Berkan Güneş tarif yayınladı', '07.12.2026 20.15', 'tigelle', 'taslak'],
-    ['h3', 'Adım Adım Tarif', 'Pommes Dauphine, adım adım', 'olay', 'Tarif yayınlandı · adım fotoğrafları tam', '07.12.2026 19.02', 'pommes', 'taslak'],
-    ['h4', 'Püf Noktası', 'Kesilmiş avokado 2 gün nasıl yeşil kalır?', 'olay', 'Püf Noktaları\'na yeni kayıt', '07.12.2026 17.30', 'mozza', 'taslak'],
-    ['h5', 'Mutfak Sırrı', 'Pilavı demlerken kapağın altına havlu koy', 'olay', 'Mutfak Sırları\'na yeni kayıt', '07.12.2026 16.05', 'pilav', 'taslak'],
-    ['h6', 'Bugün Ne Pişirsem?', 'Bugün ne pişirsem? 3 cevap', 'takvim', 'Her gün · arşivden 3 tarif seçildi', '07.12.2026 15.00', 'corba', 'taslak'],
-    ['h7', 'Besin Değeri', 'Bal kabağı çorbası: 1 porsiyon', 'olay', 'Tarifin besin analizi tamamlandı', '07.12.2026 14.20', 'corba', 'taslak'],
-    ['h8', 'Haftalık Plan · Pro', 'Haftanın sofrası: 7 gün, 7 tarif', 'takvim', 'Her pazartesi', '07.12.2026 09.00', 'kofte', 'onay'],
-    ['h9', 'Sizden Gelenler', 'Bu hafta mutfağımız: üye tarifi', 'olay', 'Üye tarifi editör onayından geçti', '06.12.2026 18.44', 'makarna', 'onay'],
-    ['h10', 'Malzeme Kartı', 'Bal kabağı: doğru seçim 3 işaret', 'olay', 'Malzeme ansiklopedisine yeni kayıt', '06.12.2026 12.10', 'corba', 'onay'],
-    ['h11', 'Tarif', 'Ahtapot salatası', 'olay', 'Tarif yayınlandı', '06.12.2026 11.32', 'polpo', 'red'],
-    ['h12', 'Duyuru', 'Yeni: Fiş okutma', 'elle', 'Ekip hazırladı', '05.12.2026 10.00', 'seppie', 'onay']
+    ['h1', 'Şefin Tarifi', 'Friuli usulü çıtır peynir krebi: Frico', 'olay', 'Berkan Güneş tarif yayınladı', '02.12.2026 12.55', 'frico', 'taslak'],
+    ['h2', 'Tarif', 'Modena usulü Tigelle', 'olay', 'Berkan Güneş tarif yayınladı', '02.12.2026 12.20', 'tigelle', 'taslak'],
+    ['h3', 'Adım Adım Tarif', 'Pommes Dauphine, adım adım', 'olay', 'Tarif yayınlandı · adım fotoğrafları tam', '02.12.2026 11.45', 'pommes', 'taslak'],
+    ['h4', 'Püf Noktası', 'Kesilmiş avokado 2 gün nasıl yeşil kalır?', 'olay', 'Püf Noktaları\'na yeni kayıt', '02.12.2026 11.10', 'mozza', 'taslak'],
+    ['h5', 'Mutfak Sırrı', 'Pilavı demlerken kapağın altına havlu koy', 'olay', 'Mutfak Sırları\'na yeni kayıt', '02.12.2026 10.35', 'pilav', 'taslak'],
+    ['h6', 'Bugün Ne Pişirsem?', 'Bugün ne pişirsem? 3 cevap', 'takvim', 'Her gün · arşivden 3 tarif seçildi', '02.12.2026 10.00', 'corba', 'taslak'],
+    ['h7', 'Besin Değeri', 'Bal kabağı çorbası: 1 porsiyon', 'olay', 'Tarifin besin analizi tamamlandı', '02.12.2026 09.20', 'corba', 'taslak'],
+    ['h9', 'Sizden Gelenler', 'Bu hafta mutfağımız: üye tarifi', 'olay', 'Üye tarifi editör onayından geçti', '01.12.2026 18.44', 'makarna', 'onay'],
+    ['h10', 'Malzeme Kartı', 'Bal kabağı: doğru seçim 3 işaret', 'olay', 'Malzeme ansiklopedisine yeni kayıt', '01.12.2026 12.10', 'corba', 'onay'],
+    ['h11', 'Tarif', 'Ahtapot salatası', 'olay', 'Tarif yayınlandı', '01.12.2026 11.32', 'polpo', 'red'],
+    ['h12', 'Duyuru', 'Yeni: Fiş okutma', 'elle', 'Ekip hazırladı', '30.11.2026 10.00', 'seppie', 'onay'],
+    ['h13', 'Püf Noktası', 'Püf noktası: pilav tane tane', 'olay', 'Püf Noktaları\'na yeni kayıt', '30.11.2026 09.15', 'pilav', 'onay', ['Ece Demirel', '30.11.2026 10.20']],
+    ['h8', 'Haftalık Plan · Pro', 'Haftanın sofrası: 7 gün, 7 tarif', 'takvim', 'Her pazartesi', '30.11.2026 09.00', 'kofte', 'onay']
   ] : [];
   var sakli = {}; try{ sakli = JSON.parse(localStorage.getItem('mtHavuz') || '{}'); }catch(e){}
-  var VERI = HAM.map(function(r){ return { id: r[0], durum: r[1], baslik: r[2], tetik: r[3], neden: r[4], zaman: r[5], gorsel: r[6], hal: sakli[r[0]] || r[7] }; });
+  var VERI = HAM.map(function(r){ return { id: r[0], durum: r[1], baslik: r[2], tetik: r[3], neden: r[4], zaman: r[5], gorsel: r[6], hal: sakli[r[0]] || r[7], onay: r[8] || null }; });
+  /* Otomasyon Haritası aynı örnek veriyi okur; havuz ekranı dışında çizim ve tıklama dinleyicisi kurulmaz */
+  window.MENTOR_HAVUZ = VERI; if(!document.getElementById('hvGovde')) return;
   var S = { hal: 'taslak', tetik: 'hepsi', ara: '' };
   var $ = function(id){ return document.getElementById(id); };
   function kpi(cls, ic, n, l, d){ return '<div class="kpi-card ' + cls + '"><div class="kpi-ico">' + T.I(ic) + '</div><div><div class="kpi-num">' + n + '</div><div class="kpi-lbl">' + l + '</div><div class="kpi-delta flat">' + d + '</div></div></div>'; }
@@ -36,7 +39,7 @@
     var esc = T.esc, I = T.I;
     var say = function(h){ return VERI.filter(function(v){ return v.hal === (h === 'sira' ? 'onay' : h); }).length; };
     $('hvKpi').innerHTML = kpi('warm', 'fa-solid fa-inbox', say('taslak'), 'Taslak Onay Bekliyor', 'onaysız yayın yok')
-      + kpi('info', 'fa-solid fa-bolt', VERI.filter(function(v){ return v.zaman.indexOf('07.12.2026') === 0; }).length, 'Bugün Havuza Düşen', 'olay ve takvim tetikleri')
+      + kpi('info', 'fa-solid fa-bolt', VERI.filter(function(v){ return v.zaman.indexOf('02.12.2026') === 0; }).length, 'Bugün Havuza Düşen', 'olay ve takvim tetikleri')
       + kpi('ok', 'fa-solid fa-circle-check', say('onay'), 'Onaylanıp Akışa Geçti', 'Yayın Akışı\'nda zamanlandı')
       + kpi('', 'fa-solid fa-diagram-project', K ? Object.keys(K.d).length : 0, 'Kaynak Kuralı', 'hangi içerik hangi durumu açar');
     document.querySelectorAll('[data-hv-hal]').forEach(function(c){ var h = c.getAttribute('data-hv-hal'); c.classList.toggle('is-on', h === S.hal); c.querySelector('.ch-cnt').textContent = say(h); });
