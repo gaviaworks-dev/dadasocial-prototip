@@ -449,6 +449,10 @@
 .kt-alt .btn{flex:none}
 .kt-alt .btn:first-of-type{margin-left:auto}
 .kt-ozet small{display:block;font-size:var(--fs-11);font-weight:var(--fw-orta);color:var(--muted)}
+/* yalnız saat (.kb-tarih-sec[data-tarihsiz]): takvimsiz dar kutu; aralık ihlali özet satırında kırmızı */
+.pnl-menu.kb-tarih-menu.kt-tarihsiz{width:min(280px,calc(100vw - 16px))}
+.kb-tarih-menu.kt-tarihsiz .kt-saat{border-top:none;padding:14px 0}
+.kt-ozet small.kt-hata{color:var(--danger);font-weight:var(--fw-kalin)}
 
 /* görsel alanı: web ve mobil ayrı bölüm (çekirdek; çok önemli) */
 .kb-gorsel{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:14px}

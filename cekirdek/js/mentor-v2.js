@@ -34,23 +34,23 @@ document.addEventListener('click', function(e){
   uygula(); document.addEventListener('click', function(){ setTimeout(uygula, 60); });
 })();
 
-/* V2-SAAT · "08.00–22.00" metin kutusu yerine başlangıç ve bitiş saati seçicisi; değer aynı biçimde gizli kutuya yazılır */
+/* V2-SAAT · yayın saat penceresi kitin yalnız saat seçicisiyle (.kb-tarih-sec[data-tarihsiz]) seçilir; değer "08.00–22.00" biçiminde
+   gizli #maPencere kutusuna yazılır (kayıt ve doğrulama oradan okur). Bitiş başlangıçtan önce uygulanamaz: kit data-saat-enaz/encok ile engeller. */
 (function(){
   function kur(){
-    var el = document.getElementById('maPencere'); if(!el || el.dataset.v2saat) return; el.dataset.v2saat = '1';
-    var m = (el.value || '08.00–22.00').match(/(\d{2})[.:](\d{2})\s*[–-]\s*(\d{2})[.:](\d{2})/) || [0, '08', '00', '22', '00'];
-    function sec(deg, etiket){ var s = document.createElement('select'); s.className = el.className; s.setAttribute('aria-label', etiket);
-      for(var h = 0; h < 24; h++) ['00', '30'].forEach(function(d){ var v = (h < 10 ? '0' : '') + h + '.' + d, o = document.createElement('option'); o.value = v; o.textContent = v; if(v === deg) o.selected = true; s.appendChild(o); });
-      return s; }
-    var a = sec(m[1] + '.' + (m[2] === '30' ? '30' : '00'), 'Yayın başlangıç saati'), b = sec(m[3] + '.' + (m[4] === '30' ? '30' : '00'), 'Yayın bitiş saati'), k = document.createElement('div'), ara = document.createElement('span');
-    k.className = 'v2-saat'; ara.textContent = '–'; k.appendChild(a); k.appendChild(ara); k.appendChild(b);
-    el.type = 'hidden'; el.parentNode.insertBefore(k, el);
-    function yaz(){ if(b.value <= a.value){ b.value = a.value < '23.30' ? (function(){ var i = a.selectedIndex + 1; return a.options[Math.min(i, a.options.length - 1)].value; })() : '23.30'; }
-      el.value = a.value + '–' + b.value; el.dispatchEvent(new Event('input', { bubbles: true })); el.dispatchEvent(new Event('change', { bubbles: true })); }
-    a.addEventListener('change', yaz); b.addEventListener('change', yaz);
+    var el = document.getElementById('maPencere'), a = document.getElementById('maPenBas'), b = document.getElementById('maPenBit');
+    if(!el || !a || !b || !a.kbAyarla || el.dataset.v2saat === el.value) return;
+    var m = (el.value || '').match(/(\d{2})[.:](\d{2})\s*[–-]\s*(\d{2})[.:](\d{2})/) || [0, '08', '00', '22', '00'];
+    a.kbAyarla(m[1] + '.' + m[2]); b.kbAyarla(m[3] + '.' + m[4]); el.dataset.v2saat = el.value;
   }
+  document.addEventListener('kb-tarih', function(e){
+    if(!e.target.closest || !e.target.closest('#maPenBas, #maPenBit')) return;
+    var el = document.getElementById('maPencere'), a = document.getElementById('maPenBas'), b = document.getElementById('maPenBit');
+    el.value = a.kbSaat() + '–' + b.kbSaat(); el.dataset.v2saat = el.value;
+    el.dispatchEvent(new Event('input', { bubbles: true })); el.dispatchEvent(new Event('change', { bubbles: true }));
+  });
   if(document.readyState === 'complete') setTimeout(kur, 60); else window.addEventListener('load', function(){ setTimeout(kur, 60); });
-  document.addEventListener('click', function(){ setTimeout(kur, 80); });
+  document.addEventListener('click', function(){ setTimeout(kur, 80); }); /* modül değişince yüklenen ayar seçicilere yansır */
 })();
 
 /* V2-GENEL-SAYFA · sayfalama kuralı: kendi sayfalaması olmayan her tablo (20 satır) ve kart ızgarası (12 kart) kendiliğinden sayfalanır.

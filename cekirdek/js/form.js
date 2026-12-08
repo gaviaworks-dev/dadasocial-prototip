@@ -130,20 +130,32 @@
   window.kbKurucu('.kb-tarih-sec:not([data-donem])', function(kt){
     var btn = kt.querySelector('.kb-tarih-btn'), menu = kt.querySelector('.kb-tarih-menu'), yazi = kt.querySelector('.kt-deger');
     if(!btn || !menu || !yazi) return;
+    /* çekmece yeniden açılınca aynı kimlikli eski menü kökte kalmasın (açılır düğme kimlikle bulur) */
+    if(menu.id) Array.prototype.forEach.call(document.querySelectorAll('body > .kb-tarih-menu'), function(x){ if(x.id === menu.id && x !== menu) x.remove(); });
     document.body.appendChild(menu);  /* kökte açılır: hiçbir kapsayıcı konumunu ya da kırpmasını bozmaz */
     var saatsiz = kt.hasAttribute('data-saatsiz');
-    var d = (kt.dataset.deger || '').match(/(\d{4})-(\d{2})-(\d{2})(?:\s+(\d{2})\.(\d{2}))?/);
-    var sec = d ? { y:+d[1], a:+d[2] - 1, g:+d[3], h:+(d[4] || 0), m:+(d[5] || 0) } : null;
+    /* yalnız saat (.kb-tarih-sec[data-tarihsiz]): takvim yok; değer "SS.dd" (08.00). Aralık: data-saat-enaz / data-saat-encok="#öbürSeçici"
+       ile bitiş başlangıçtan önce (başlangıç bitişten sonra) uygulanamaz. Saat ve dakika kutusuna klavyeyle yazılır, Enter uygular. */
+    var tarihsiz = kt.hasAttribute('data-tarihsiz');
     var bugun = { y:2026, a:10, g:23, h:16, m:5 };
+    var d = (kt.dataset.deger || '').match(/(\d{4})-(\d{2})-(\d{2})(?:\s+(\d{2})\.(\d{2}))?/), ds = tarihsiz && (kt.dataset.deger || '').match(/^(\d{1,2})[.:](\d{2})$/);
+    var sec = tarihsiz ? (ds ? { y:bugun.y, a:bugun.a, g:bugun.g, h:+ds[1], m:+ds[2] } : null) : d ? { y:+d[1], a:+d[2] - 1, g:+d[3], h:+(d[4] || 0), m:+(d[5] || 0) } : null;
     var tas = null, gor = null;
     var enAz = kt.dataset.enaz === 'bugun';
-    function metin(s){ return iki(s.g) + '.' + iki(s.a + 1) + '.' + s.y + (saatsiz ? '' : ' ' + iki(s.h) + '.' + iki(s.m)); }
-    function ozet(s){ var gn = GUNLER[new Date(s.y, s.a, s.g).getDay()]; return gn + ', ' + s.g + ' ' + AYLAR[s.a] + ' ' + s.y + (saatsiz ? '' : ' · ' + iki(s.h) + '.' + iki(s.m)); }
+    function metin(s){ if(tarihsiz) return iki(s.h) + '.' + iki(s.m); return iki(s.g) + '.' + iki(s.a + 1) + '.' + s.y + (saatsiz ? '' : ' ' + iki(s.h) + '.' + iki(s.m)); }
+    function ozet(s){ if(tarihsiz) return 'Saat ' + iki(s.h) + '.' + iki(s.m); var gn = GUNLER[new Date(s.y, s.a, s.g).getDay()]; return gn + ', ' + s.g + ' ' + AYLAR[s.a] + ' ' + s.y + (saatsiz ? '' : ' · ' + iki(s.h) + '.' + iki(s.m)); }
     /* dışarıdan değer verme (tarih aralığı hazır seçimleri): kt.kbAyarla({y,a,g,h,m}) */
-    kt.kbAyarla = function(s){ sec = s; yaz(); kt.dataset.secili = s ? s.y + '-' + iki(s.a + 1) + '-' + iki(s.g) : ''; };
-    function yaz(){ if(!sec){ yazi.innerHTML = '<span class="kt-bos">' + (kt.dataset.bos || 'Tarih ve saat seçin') + '</span>'; return; } yazi.textContent = metin(sec); }
+    kt.kbAyarla = function(s){ if(tarihsiz && typeof s === 'string'){ var x = s.match(/^(\d{1,2})[.:](\d{2})$/); s = x ? { y:bugun.y, a:bugun.a, g:bugun.g, h:+x[1], m:+x[2] } : null; }
+      sec = s; yaz(); kt.dataset.secili = !s ? '' : tarihsiz ? metin(s) : s.y + '-' + iki(s.a + 1) + '-' + iki(s.g); if(tarihsiz) kt.dataset.deger = s ? metin(s) : ''; };
+    kt.kbSaat = function(){ return sec ? iki(sec.h) + '.' + iki(sec.m) : ''; };
+    function sinir(t){ if(!tarihsiz) return ''; var v = iki(t.h) + '.' + iki(t.m), a = kt.dataset.saatEnaz && document.querySelector(kt.dataset.saatEnaz), b = kt.dataset.saatEncok && document.querySelector(kt.dataset.saatEncok);
+      var av = a && a.kbSaat ? a.kbSaat() : '', bv = b && b.kbSaat ? b.kbSaat() : '';
+      if(av && v <= av) return 'Bitiş ' + av + '’den sonra olmalı'; if(bv && v >= bv) return 'Başlangıç ' + bv + '’den önce olmalı'; return ''; }
+    function yaz(){ if(!sec){ yazi.innerHTML = '<span class="kt-bos">' + (kt.dataset.bos || (tarihsiz ? 'Saat seçin' : 'Tarih ve saat seçin')) + '</span>'; return; } yazi.textContent = metin(sec); }
     function gecmis(y, a, g){ return enAz && (y < bugun.y || (y === bugun.y && (a < bugun.a || (a === bugun.a && g < bugun.g)))); }
     function ciz(){
+      menu.classList.toggle('kt-tarihsiz', tarihsiz);
+      if(tarihsiz){ menu.innerHTML = saatHtml() + altHtml(); return; }
       var ilk = new Date(gor.y, gor.a, 1), bas = (ilk.getDay() + 6) % 7, gun = new Date(gor.y, gor.a + 1, 0).getDate();
       var h = saatsiz ? '' : '<div class="kt-hizli-ust" role="group" aria-label="Hızlı seçim"><button type="button" data-hizli="0,16,5">Şimdi</button><button type="button" data-hizli="0,19,0">Bu Akşam 19.00</button><button type="button" data-hizli="1,8,0">Yarın 08.00</button><button type="button" data-hizli="1,12,0">Yarın 12.00</button></div>';
       h += '<div class="kt-govde"><div class="kt-ay"><button type="button" data-kt="geri" aria-label="Önceki ay"><i class="fa-solid fa-chevron-left" aria-hidden="true"></i></button><b>' + AYLAR[gor.a] + ' ' + gor.y + '</b><button type="button" data-kt="ileri" aria-label="Sonraki ay"><i class="fa-solid fa-chevron-right" aria-hidden="true"></i></button></div><div class="kt-gunler">';
@@ -153,15 +165,17 @@
         var c = (gor.y === bugun.y && gor.a === bugun.a && g === bugun.g ? ' is-bugun' : '') + (tas && tas.y === gor.y && tas.a === gor.a && tas.g === g ? ' is-sec' : '');
         h += '<button type="button" class="' + c.trim() + '" data-gun="' + g + '"' + (gecmis(gor.y, gor.a, g) ? ' disabled' : '') + ' aria-label="' + g + ' ' + AYLAR[gor.a] + '">' + g + '</button>';
       }
-      h += '</div></div>' + (saatsiz ? '' : '<div class="kt-saat"><span>Saat</span>'
-        + '<div class="kt-adim"><button type="button" data-adim="h,-1" aria-label="Saati azalt"><i class="fa-solid fa-minus" aria-hidden="true"></i></button><input inputmode="numeric" maxlength="2" data-kt-alan="h" aria-label="Saat" value="' + iki(tas.h) + '"><button type="button" data-adim="h,1" aria-label="Saati artır"><i class="fa-solid fa-plus" aria-hidden="true"></i></button></div>'
-        + '<span class="kt-iki-nokta">.</span>'
-        + '<div class="kt-adim"><button type="button" data-adim="m,-5" aria-label="Dakikayı azalt"><i class="fa-solid fa-minus" aria-hidden="true"></i></button><input inputmode="numeric" maxlength="2" data-kt-alan="m" aria-label="Dakika" value="' + iki(tas.m) + '"><button type="button" data-adim="m,5" aria-label="Dakikayı artır"><i class="fa-solid fa-plus" aria-hidden="true"></i></button></div></div>')
-        + '<div class="kt-alt"><span class="kt-ozet">' + ozet(tas) + '<small>' + (kt.dataset.not || 'Türkiye saati') + '</small></span>'
-        + (kt.dataset.temizlenir ? '<button type="button" class="btn btn-ghost btn-sm" data-kt="temizle">Temizle</button>' : '<button type="button" class="btn btn-ghost btn-sm" data-kt="vazgec">Vazgeç</button>')
-        + '<button type="button" class="btn btn-acc btn-sm" data-kt="tamam">Uygula</button></div>';
+      h += '</div></div>' + (saatsiz ? '' : saatHtml()) + altHtml();
       menu.innerHTML = h;
     }
+    function saatHtml(){ return '<div class="kt-saat"><span>Saat</span>'
+        + '<div class="kt-adim"><button type="button" data-adim="h,-1" aria-label="Saati azalt"><i class="fa-solid fa-minus" aria-hidden="true"></i></button><input inputmode="numeric" maxlength="2" data-kt-alan="h" aria-label="Saat" value="' + iki(tas.h) + '"><button type="button" data-adim="h,1" aria-label="Saati artır"><i class="fa-solid fa-plus" aria-hidden="true"></i></button></div>'
+        + '<span class="kt-iki-nokta">.</span>'
+        + '<div class="kt-adim"><button type="button" data-adim="m,-5" aria-label="Dakikayı azalt"><i class="fa-solid fa-minus" aria-hidden="true"></i></button><input inputmode="numeric" maxlength="2" data-kt-alan="m" aria-label="Dakika" value="' + iki(tas.m) + '"><button type="button" data-adim="m,5" aria-label="Dakikayı artır"><i class="fa-solid fa-plus" aria-hidden="true"></i></button></div></div>'; }
+    function altHtml(){ return '<div class="kt-alt"><span class="kt-ozet">' + ozet(tas) + '<small>' + (kt.dataset.not || 'Türkiye saati') + '</small></span>'
+        + (kt.dataset.temizlenir ? '<button type="button" class="btn btn-ghost btn-sm" data-kt="temizle">Temizle</button>' : '<button type="button" class="btn btn-ghost btn-sm" data-kt="vazgec">Vazgeç</button>')
+        + '<button type="button" class="btn btn-acc btn-sm" data-kt="tamam">Uygula</button></div>'; }
+    function notYaz(h){ var n = menu.querySelector('.kt-ozet small'); if(!n) return; n.textContent = h || kt.dataset.not || 'Türkiye saati'; n.classList.toggle('kt-hata', !!h); }
     function ozetYaz(){ var o = menu.querySelector('.kt-ozet'); if(o) o.firstChild.nodeValue = ozet(tas); }
     function kapat(){ if(btn.getAttribute('aria-expanded') === 'true') btn.click(); }
     window.addEventListener('scroll', function(e){ if(menu.classList.contains('open') && (!window.kbAcilirKaydir || window.kbAcilirKaydir(e, menu, btn))) kapat(); }, true); /* kaydırmada kapanmaz, düğmeyi izler */
@@ -177,8 +191,9 @@
     menu.addEventListener('input', function(e){
       var a = e.target.getAttribute('data-kt-alan'); if(!a) return; e.stopPropagation();
       var v = parseInt(e.target.value.replace(/\D/g, ''), 10); if(isNaN(v)) return;
-      tas[a] = Math.max(0, Math.min(a === 'h' ? 23 : 59, v)); ozetYaz();
+      tas[a] = Math.max(0, Math.min(a === 'h' ? 23 : 59, v)); ozetYaz(); notYaz('');
     });
+    menu.addEventListener('keydown', function(e){ if(e.key !== 'Enter' || !e.target.getAttribute('data-kt-alan')) return; e.preventDefault(); var t = menu.querySelector('[data-kt="tamam"]'); if(t) t.click(); });
     menu.addEventListener('click', function(e){
       e.stopPropagation();
       var b = e.target.closest('button'); if(!b) return;
@@ -188,15 +203,16 @@
       else if(b.dataset.adim){
         var p = b.dataset.adim.split(','), k = p[0], s = +p[1];
         if(k === 'h') tas.h = (tas.h + s + 24) % 24; else tas.m = (Math.round(tas.m / 5) * 5 + s + 60) % 60;
-        var inp = menu.querySelector('[data-kt-alan="' + k + '"]'); if(inp) inp.value = iki(tas[k]); ozetYaz();
+        var inp = menu.querySelector('[data-kt-alan="' + k + '"]'); if(inp) inp.value = iki(tas[k]); ozetYaz(); notYaz('');
       }
       else if(b.dataset.hizli){
         var q = b.dataset.hizli.split(',').map(Number), dt = new Date(bugun.y, bugun.a, bugun.g + q[0]);
         tas = { y:dt.getFullYear(), a:dt.getMonth(), g:dt.getDate(), h:q[1], m:q[2] }; gor = { y:tas.y, a:tas.a }; ciz();
       }
       else if(b.dataset.kt === 'vazgec'){ kapat(); }
-      else if(b.dataset.kt === 'temizle'){ sec = null; yaz(); kapat(); kt.dispatchEvent(new Event('input', {bubbles:true})); }
-      else if(b.dataset.kt === 'tamam'){ sec = tas; yaz(); kapat(); kt.dataset.secili = sec.y + '-' + iki(sec.a + 1) + '-' + iki(sec.g); kt.dispatchEvent(new Event('input', {bubbles:true})); kt.dispatchEvent(new CustomEvent('kb-tarih', { bubbles:true })); }
+      else if(b.dataset.kt === 'temizle'){ sec = null; yaz(); kapat(); if(tarihsiz){ kt.dataset.deger = ''; kt.dataset.secili = ''; } kt.dispatchEvent(new Event('input', {bubbles:true})); }
+      else if(b.dataset.kt === 'tamam'){ var hs = sinir(tas); if(hs){ notYaz(hs); return; }
+        sec = tas; yaz(); kapat(); kt.dataset.secili = tarihsiz ? metin(sec) : sec.y + '-' + iki(sec.a + 1) + '-' + iki(sec.g); if(tarihsiz) kt.dataset.deger = metin(sec); kt.dispatchEvent(new Event('input', {bubbles:true})); kt.dispatchEvent(new CustomEvent('kb-tarih', { bubbles:true })); }
     });
     yaz();
   });
